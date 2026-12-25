@@ -73,25 +73,50 @@ The composite of two wheels is their vector sum divided by the sum of their leng
 
 `npm test` runs `test/smith.test.mjs` with Node and no dependencies. It runs the page script headless and checks SWR, the rulers, the grid, the hands and the plot pairs.
 
-## Wheel routing and layers
+## Page globals called from markup
 
-| Contract | Kept at |
-| --- | --- |
-| Time fields `second, minute, hour, day, month, year`; wheels use `date` in place of `day` | `js/rf-math.js:106`-`116` |
-| Length targets: `none`, a wheel name, `arm:{hour,minute,second,date,month,year,sigma}`, `corner:{hour,second,date}`, `pivot`, `side:{hour-second,hour-date,second-date}` | `js/rf-math.js:128`-`144`, `js/state-controls.js:118`-`137` |
-| Configuration keys and defaults (`z0` 50, `plotPair` `hour+minute`, `trailMinutes` 240, `dayPathSampleMinutes` 2, `colorEngine` `date-dna`, `mood` or `rf-phasor`, `spiralStartYear` 1900, `spiralEndYear` 2050, and the `show*` switches) | `js/state-controls.js:16`-`46` |
-| Layer keys that take a colour, weight (0.5, 1, 2, 3.5) and dash (drawn, solid, long, short, dotted) | `js/state-controls.js:216`-`242` |
-| Slider ranges: year 1900-2100, month 1-12, day 1-31, hour 0-23, minute 0-59, trail 15-1440 step 15 | `smith_chart_clock.html:48`-`76`, `:305` |
+| Global | Called by | Kept at |
+|---|---|---|
+| `startLapse(span, ms)`, `stopLapse()` | the time-lapse buttons; `span` is `day`, `week` or `year` | `js/lapse-corners.js:29` |
+| `applyPreset(type)` | `now`, `smith1939`, `radar1944`, `apollo1969`, `tech1999`, `y2k` | `js/canvas-view.js:209` |
+| `nudgeZoom(f)`, `resetZoom()` | `− Out`, `+ In`, `Fit` | `js/state-controls.js` |
+| `exportSnapshot()` | `Snapshot PNG` | `js/canvas-view.js:241` |
+| `toggleAudioTick()` | `Audio Tick` | `js/canvas-view.js:139` |
 
-## Page globals and input
+## Settings and control values
 
-- Inline handlers call `startLapse(span, ms)`, `stopLapse()`, `applyPreset(name)` (`now, smith1939, radar1944, apollo1969, tech1999, y2k`), `nudgeZoom(factor)`, `resetZoom()`, `exportSnapshot()`, `toggleAudioTick()` (`smith_chart_clock.html:88`-`105`, `:295`-`399`).
-- Mouse wheel zooms 1 to 24 times about the cursor, drag pans, double-click resets, hover reads `|Γ|`, Z and VSWR (`js/canvas-view.js:23`, `:250`-`307`).
-- The hidden spans `liveDateStr` and `liveTimeStr` hold `YYYY-MM-DD` and `HH:MM:SS` for other code to read (`smith_chart_clock.html:11`-`13`, `js/frame.js:243`-`244`).
+| Item | Value | Kept at |
+|---|---|---|
+| `config` | `z0` 50, layer switches, `plotPair` `hour+minute`, `loggedPairs`, `trailMinutes` 240, `dayPathSampleMinutes` 2, `colorEngine` `rf-phasor`/`date-dna`/`mood`, spiral years 1900 to 2050. Held in memory only | `js/state-controls.js:16` |
+| Zoom | 1 to 24 (`MAX_ZOOM`) | `js/canvas-view.js:23` |
+| Sliders | year 1900-2100, month 1-12, day 1-31, hour 0-23, minute 0-59, trail 15-1440 step 15 | `smith_chart_clock.html` |
+| Layer names | `hour`, `minute`, `second`, `calendar`, `composite`, `dayPath`, `admittance`, `pivotTrace`, `triangle`, `vswr`, `resistance`, `reactance`, `landmarks`, `regions`, `rimScales`, `radialScales`, `spiral` | `js/state-controls.js:216` |
+| Layer weight and style | `0.5`, `1`, `2`, `3.5`; `drawn`, `solid`, `long`, `short`, `dotted` | `js/state-controls.js:241` |
 
-## Package and test details
+## Wheel routing
 
-`package.json` is `@apkaudio/time-smithchart` 2.0.0, private; `npm test` is `node --test test/*.test.mjs` (`package.json:6`-`7`). The test takes the scripts from the `<script src="./js/...">` tags of the page in order (`test/smith.test.mjs:27`).
+Fields `second`, `minute`, `hour`, `day`, `month`, `year` each drive one angle target and one length target. A later field in this order wins (`js/rf-math.js:106`).
+
+| Target | Meaning |
+|---|---|
+| `none`, `second`, `minute`, `hour`, `date`, `month`, `year` | a wheel |
+| `corner:hour`, `corner:second`, `corner:date` | a triangle corner (length only) |
+| `arm:hour`, `arm:minute`, `arm:second`, `arm:date`, `arm:month`, `arm:year`, `arm:sigma` | an arm, pivot to rim (length only) |
+| `side:hour-second`, `side:hour-date`, `side:second-date`, `pivot` | triangle side or pivot distance (length only) |
+
+## Derived formulas (decorative, not RF)
+
+| Formula | Value | Kept at |
+|---|---|---|
+| Date DNA colour | `R = 200 + month`, `G = 100 + day`, `B = year mod 100`, each at most 255 | `js/rf-math.js:379` |
+| Solar mood | hue from day of year, lightness from hour of day | `js/rf-math.js:393` |
+
+## Further page input and test details
+
+- Length targets for a time field are kept at `js/rf-math.js:128`-`144` and `js/state-controls.js:118`-`137`.
+- Mouse wheel zooms about the cursor, drag pans, double-click resets, hover reads `|Γ|`, Z and VSWR (`js/canvas-view.js:250`-`307`).
+- The hidden spans `liveDateStr` and `liveTimeStr` hold `YYYY-MM-DD` and `HH:MM:SS` (`smith_chart_clock.html:11`-`13`, `js/frame.js:243`-`244`).
+- `package.json` is `@apkaudio/time-smithchart` 2.0.0, private; `npm test` is `node --test test/*.test.mjs` (`package.json:6`-`7`). The test takes the scripts from the `<script src="./js/...">` tags of the page (`test/smith.test.mjs:27`).
 
 ## Audit coverage
 
