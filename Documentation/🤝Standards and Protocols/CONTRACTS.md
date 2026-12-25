@@ -72,3 +72,49 @@ The composite of two wheels is their vector sum divided by the sum of their leng
 ## Test contract
 
 `npm test` runs `test/smith.test.mjs` with Node and no dependencies. It runs the page script headless and checks SWR, the rulers, the grid, the hands and the plot pairs.
+
+## Page globals called from markup
+
+| Global | Called by | Kept at |
+|---|---|---|
+| `startLapse(span, ms)`, `stopLapse()` | the time-lapse buttons; `span` is `day`, `week` or `year` | `js/lapse-corners.js:29` |
+| `applyPreset(type)` | `now`, `smith1939`, `radar1944`, `apollo1969`, `tech1999`, `y2k` | `js/canvas-view.js:209` |
+| `nudgeZoom(f)`, `resetZoom()` | `− Out`, `+ In`, `Fit` | `js/state-controls.js` |
+| `exportSnapshot()` | `Snapshot PNG` | `js/canvas-view.js:241` |
+| `toggleAudioTick()` | `Audio Tick` | `js/canvas-view.js:139` |
+
+## Settings and control values
+
+| Item | Value | Kept at |
+|---|---|---|
+| `config` | `z0` 50, layer switches, `plotPair` `hour+minute`, `loggedPairs`, `trailMinutes` 240, `dayPathSampleMinutes` 2, `colorEngine` `rf-phasor`/`date-dna`/`mood`, spiral years 1900 to 2050. Held in memory only | `js/state-controls.js:16` |
+| Zoom | 1 to 24 (`MAX_ZOOM`) | `js/canvas-view.js:23` |
+| Sliders | year 1900-2100, month 1-12, day 1-31, hour 0-23, minute 0-59, trail 15-1440 step 15 | `smith_chart_clock.html` |
+| Layer names | `hour`, `minute`, `second`, `calendar`, `composite`, `dayPath`, `admittance`, `pivotTrace`, `triangle`, `vswr`, `resistance`, `reactance`, `landmarks`, `regions`, `rimScales`, `radialScales`, `spiral` | `js/state-controls.js:216` |
+| Layer weight and style | `0.5`, `1`, `2`, `3.5`; `drawn`, `solid`, `long`, `short`, `dotted` | `js/state-controls.js:241` |
+
+## Wheel routing
+
+Fields `second`, `minute`, `hour`, `day`, `month`, `year` each drive one angle target and one length target. A later field in this order wins (`js/rf-math.js:106`).
+
+| Target | Meaning |
+|---|---|
+| `none`, `second`, `minute`, `hour`, `date`, `month`, `year` | a wheel |
+| `corner:hour`, `corner:second`, `corner:date` | a triangle corner (length only) |
+| `arm:hour`, `arm:minute`, `arm:second`, `arm:date`, `arm:month`, `arm:year`, `arm:sigma` | an arm, pivot to rim (length only) |
+| `side:hour-second`, `side:hour-date`, `side:second-date`, `pivot` | triangle side or pivot distance (length only) |
+
+## Derived formulas (decorative, not RF)
+
+| Formula | Value | Kept at |
+|---|---|---|
+| Date DNA colour | `R = 200 + month`, `G = 100 + day`, `B = year mod 100`, each at most 255 | `js/rf-math.js:379` |
+| Solar mood | hue from day of year, lightness from hour of day | `js/rf-math.js:393` |
+
+## Audit coverage
+
+Read: `js/rf-math.js` (to the radial scale table), `state-controls.js`, `lapse-corners.js`, `canvas-view.js`, `frame.js`, `test/smith.test.mjs`, `display.json`, `package.json`, `.gitignore`, `README.md`, most of `smith_chart_clock.html`.
+
+Read in part: `js/render-chart.js`, `render-loci.js`, `render-pivot.js` (canvas drawing calls filtered out); the end of `js/rf-math.js` (the remaining radial scale rows); `URGENT SMITH CHART.md` (start only).
+
+Not read: `style.css` (only its custom properties were listed) and `vendor/` (generated copies).
