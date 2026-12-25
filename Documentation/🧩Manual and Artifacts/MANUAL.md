@@ -53,7 +53,12 @@ To use a stored date, click a button below **HISTORICAL PRESETS**.
 
 ### Run a time lapse
 
-1. Click **Today in 30 s**, **Today in 1 min**, **Today in 5 min**, **A week in 30 s** or **A year in 1 min**.
+1. Click one of these buttons:
+   - **Today in 30 s**
+   - **Today in 1 min**
+   - **Today in 5 min**
+   - **A week in 30 s**
+   - **A year in 1 min**
 2. The lapse repeats until you stop it.
 3. Click **Stop lapse**.
 
