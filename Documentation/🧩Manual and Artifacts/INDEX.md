@@ -8,5 +8,7 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — TIME.SmithChart |
+| [INTERFACES.md](INTERFACES.md) | APK.softapp.TIME.SmithChart — interfaces and deployment |
+| [MANUAL.md](MANUAL.md) | Manual — Smith Chart Clock |
 | [SMOKE.md](SMOKE.md) | Smoke test — Smith Chart |
 <!-- /wiki:index -->
