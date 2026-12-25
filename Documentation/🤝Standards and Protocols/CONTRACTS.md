@@ -52,7 +52,7 @@ Both are generated copies from the monorepo. Do not edit them here.
 | Table | What it fixes | Kept at |
 |---|---|---|
 | `PALETTE` | Every recolourable colour, with its label | `js/rf-math.js:10` |
-| `HAND_MAGS` | Default radius of each wheel: minute 0.95, second 0.85, hour 0.60, date 0.45, month 0.30, year 0.18 | `js/rf-math.js:37` |
+| `HAND_MAGS` | Default radius of each wheel: minute 0.95, second 0.85, hour 0.60, date 0.45, month 0.30, year 0.18. The year hand does not use 0.18: its radius is always the two-digit year / 100 (`js/rf-math.js:281`, `:305`); 0.18 draws only its VSWR ring (`js/render-loci.js:173`) | `js/rf-math.js:37` |
 | `GRID_MAJOR` / `GRID_MINOR` | Resistance and reactance gradations; no value in both | `js/rf-math.js:53` |
 | `PLOT_PAIRS` | Seven wheel pairs that make a locus | `js/rf-math.js:85` |
 | `RADIAL_SCALES` | Eleven rulers, each with `rhoOf` and `valueOf` | `js/rf-math.js:429` |
@@ -63,7 +63,7 @@ Both are generated copies from the monorepo. Do not edit them here.
 | Relation | Kept at |
 |---|---|
 | `z = (1 + Γ) / (1 − Γ)`, reference `Z0 = 50 Ω` | `SmithMath.gammaToImpedance`, `js/rf-math.js:192` |
-| `y = 1/z` | `SmithMath.gammaToAdmittance`, `js/rf-math.js` |
+| `y = 1/z` | `SmithMath.gammaToAdmittance`, `js/rf-math.js:207` |
 | `SWR = (1 + |Γ|) / (1 − |Γ|)` | `swrFromRho`, `js/rf-math.js:427` |
 | Return loss `−20 log10 |Γ|` | `SmithMath.buildDayPath`, `js/rf-math.js:344` |
 
@@ -72,3 +72,27 @@ The composite of two wheels is their vector sum divided by the sum of their leng
 ## Test contract
 
 `npm test` runs `test/smith.test.mjs` with Node and no dependencies. It runs the page script headless and checks SWR, the rulers, the grid, the hands and the plot pairs.
+
+## Wheel routing and layers
+
+| Contract | Kept at |
+| --- | --- |
+| Time fields `second, minute, hour, day, month, year`; wheels use `date` in place of `day` | `js/rf-math.js:106`-`116` |
+| Length targets: `none`, a wheel name, `arm:{hour,minute,second,date,month,year,sigma}`, `corner:{hour,second,date}`, `pivot`, `side:{hour-second,hour-date,second-date}` | `js/rf-math.js:128`-`144`, `js/state-controls.js:118`-`137` |
+| Configuration keys and defaults (`z0` 50, `plotPair` `hour+minute`, `trailMinutes` 240, `dayPathSampleMinutes` 2, `colorEngine` `date-dna`, `mood` or `rf-phasor`, `spiralStartYear` 1900, `spiralEndYear` 2050, and the `show*` switches) | `js/state-controls.js:16`-`46` |
+| Layer keys that take a colour, weight (0.5, 1, 2, 3.5) and dash (drawn, solid, long, short, dotted) | `js/state-controls.js:216`-`242` |
+| Slider ranges: year 1900-2100, month 1-12, day 1-31, hour 0-23, minute 0-59, trail 15-1440 step 15 | `smith_chart_clock.html:48`-`76`, `:305` |
+
+## Page globals and input
+
+- Inline handlers call `startLapse(span, ms)`, `stopLapse()`, `applyPreset(name)` (`now, smith1939, radar1944, apollo1969, tech1999, y2k`), `nudgeZoom(factor)`, `resetZoom()`, `exportSnapshot()`, `toggleAudioTick()` (`smith_chart_clock.html:88`-`105`, `:295`-`399`).
+- Mouse wheel zooms 1 to 24 times about the cursor, drag pans, double-click resets, hover reads `|Γ|`, Z and VSWR (`js/canvas-view.js:23`, `:250`-`307`).
+- The hidden spans `liveDateStr` and `liveTimeStr` hold `YYYY-MM-DD` and `HH:MM:SS` for other code to read (`smith_chart_clock.html:11`-`13`, `js/frame.js:243`-`244`).
+
+## Package and test details
+
+`package.json` is `@apkaudio/time-smithchart` 2.0.0, private; `npm test` is `node --test test/*.test.mjs` (`package.json:6`-`7`). The test takes the scripts from the `<script src="./js/...">` tags of the page in order (`test/smith.test.mjs:27`).
+
+## Audit coverage
+
+Line-by-line audit. Read: `README.md`, `.gitignore`, `display.json`, `package.json`, `smith_chart_clock.html`, the eight files in `js/`, `test/smith.test.mjs`, `style.css`, `URGENT SMITH CHART.md` (design notes; it keeps no contract; two very long lines were cut). Not read: `vendor/` (copies).
